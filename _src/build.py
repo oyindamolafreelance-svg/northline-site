@@ -280,7 +280,8 @@ def chooser(lang):
 def header(lang, slug, page=None):
     t = UI[lang]
     d = TEAMS.get((page or {}).get("division"))
-    cta_label, cta_href = ((d or {}).get("cta") or {}).get(lang) or (t["quote"], path(lang, "contact"))
+    cta_label, cta_href = ((page or {}).get("header_cta") or ((d or {}).get("cta") or {}).get(lang)
+                           or (t["quote"], path(lang, "contact")))
     switch = "" if slug in EN_ONLY else (f'<a class="btn ghost" href="{path("de" if lang == "en" else "en", slug)}" hreflang="{"de" if lang == "en" else "en"}" '
                                          f'lang="{"de" if lang == "en" else "en"}" title="{UI[lang]["switch"]}">{t["switch_short"]}</a>')
     p = lambda s: path(lang, s)  # noqa: E731
@@ -360,6 +361,10 @@ def footer(lang, page=None, slug=""):
         talk_text, points = d["footer"][lang]
     if d and d.get("cta"):
         talk_label, talk_href = d["cta"][lang]
+    if (page or {}).get("footer"):
+        talk_text, points = page["footer"]
+    if (page or {}).get("header_cta"):
+        talk_label, talk_href = page["header_cta"]
     phone = phone_for(page)
     contact = f'<p><a href="mailto:{EMAIL}">{EMAIL}</a></p>' + (f'<p>{tel(phone)}</p>' if phone else "")
     contact += f'<p class="note">{t["place"]}</p>'
@@ -458,7 +463,7 @@ SCENES = {
     "multilingual-seo": "bars", "international-launch": "plane", "ecommerce-localisation": "tiles",
     "readiness-check": "check",
     "insights/home-office-certified-translation": "seal", "insights/website-cost-glasgow": "windows",
-    "insights/multilingual-seo-keywords": "bars",
+    "insights/multilingual-seo-keywords": "bars", "growth/executive-career-search": "lens",
 }
 
 
@@ -679,6 +684,7 @@ ICONS = {
     "building": '<path d="M4 21V5l8-3v19M12 21h8V9l-8-3"/><path d="M7 8h2M7 12h2M7 16h2M15 12h2M15 16h2"/>',
     "users": '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
     "x": '<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',
+    "search": '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>',
     "monitor": '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
     "globe": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
 }
@@ -762,8 +768,9 @@ def closing(page):
             f'<p>{book_btn()}</p>{small}</section>')
 
 
-def book_bar():
-    return f'<div class="book-bar" id="book-bar"><a class="btn" href="{GROWTH_BOOK_URL}">Book a free call</a></div>'
+def book_bar(page=None):
+    label, href = (page or {}).get("header_cta") or ("Book a free call", GROWTH_BOOK_URL)
+    return f'<div class="book-bar" id="book-bar"><a class="btn" href="{href}">{label}</a></div>'
 
 
 def growth_faq(page):
@@ -776,6 +783,10 @@ def growth_hub_main(lang, page, slug):
     parts = [growth_hero(page), founding_banner(), trust_strip(),
              f'<section class="split"><h2>{page["who_h"]}</h2><div><p class="lede">{esc(page["who"])}</p>'
              f'<h3>{page["trades_h"]}</h3><ul class="g-trades">{trades}</ul></div></section>']
+    if page.get("services"):
+        cards = "".join(f'<li><a class="card g-service" href="{path(lang, s_)}"><span class="g-ico">{icon(i)}</span><strong>{esc(n)}</strong>'
+                        f'<span class="note">{esc(x)}</span><span class="more">Learn more →</span></a></li>' for s_, n, x, i in page["services"])
+        parts.append(f'<section><h2>{page["services_h"]}</h2><ul class="g-services">{cards}</ul></section>')
     v = page.get("video")
     if v:
         parts.append(f'<section class="g-video"><figure class="media"><video controls preload="none" poster="{v["poster"]}" width="1280" height="720">'
@@ -824,6 +835,47 @@ def calculator(page):
   <p class="g-calc-out" aria-live="polite"><output id="calc-out" for="calc-value calc-jobs">Enter your numbers to see the total.</output></p>
   <p>{book_btn()}</p>
 </section>"""
+
+
+def trial_button(page):
+    # Opens the pop-up form. Without JavaScript it goes to the contact form with Growth selected.
+    return f'<a class="btn magnetic" href="{GROWTH_BOOK_URL}" data-dialog="trial">{page["button"]}</a>'
+
+
+def trial_dialog(page):
+    f = page["form"]
+    return f"""<dialog class="trial" id="trial" aria-labelledby="trial-h">
+  <form class="form" id="trial-form" action="https://formsubmit.co/ajax/{content_growth.TRIAL_EMAIL}" method="POST" novalidate>
+    <div class="trial-head"><h2 id="trial-h">{f['title']}</h2><button class="btn ghost trial-x" type="button" data-close aria-label="Close">×</button></div>
+    <input type="hidden" name="_subject" value="{f['subject']}">
+    <input type="hidden" name="_template" value="table">
+    <div class="hp" aria-hidden="true"><label for="t-honey">Leave empty</label><input id="t-honey" type="text" name="_honey" tabindex="-1" autocomplete="off"></div>
+    <div class="trial-fields">
+      <label for="t-name">{f['name']} *</label><input id="t-name" name="name" required autocomplete="name">
+      <label for="t-email">{f['email']} *</label><input id="t-email" name="email" type="email" required autocomplete="email" aria-describedby="t-email-help">
+      <p class="note" id="t-email-help">{f['email_help']}</p>
+      <label for="t-role">{f['role']} *</label><input id="t-role" name="role_wanted" required>
+      <label for="t-notes">{f['notes']}</label><textarea id="t-notes" name="notes"></textarea>
+    </div>
+    <p class="check"><input type="checkbox" id="t-consent" name="consent" value="yes" required><label for="t-consent">{f['consent']} *</label></p>
+    <p><button class="btn" type="submit">{f['send']}</button></p>
+    <p class="trial-msg" role="status" aria-live="polite" hidden data-thanks="{f['thanks']}"></p>
+  </form>
+</dialog>"""
+
+
+def growth_service_main(lang, page, slug):
+    """A Growth service page: intro, why it matters, how it works, what is different, privacy, FAQ, closing."""
+    intro = intro_html(page, slug, None, trial_button(page))
+    why = (f'<section><h2>{page["why_h"]}</h2><ul class="get-list team-g">{lis(page["why"])}</ul>'
+           f'<p class="lede why-close">{page["why_close"]}</p></section>')
+    steps = "".join(f'<li><h3>{a}</h3><p class="note">{b}</p></li>' for a, b in page["how"])
+    how = f'<section class="split band team-g"><h2>{page["how_h"]}</h2><ol class="num-list">{steps}</ol></section>'
+    diff = f'<section class="tint team-g"><h2>{page["diff_h"]}</h2><ul class="grid-3 handle">{"".join(f"<li class=card>{x}</li>" for x in page["diff"])}</ul></section>'
+    private = (f'<section class="split"><h2>{page["private_h"]}</h2><div><p class="lede">{icon("lock", 22)} {page["private"]}</p></div></section>')
+    close = (f'<section class="g-close" id="g-close"><h2>{page["closing_h"]}</h2><p>{page["closing"]}</p>'
+             f'<p>{trial_button(page)}</p></section>')
+    return intro + why + how + diff + private + growth_faq(page) + close + trial_dialog(page)
 
 
 def growth_niche_main(lang, page, slug):
@@ -967,7 +1019,7 @@ def pair_cards(lang):
 def render(lang, slug, page, weights=""):
     kind = page.get("kind")
     main = {"service": service_main, "division": division_main, "growth_hub": growth_hub_main,
-            "growth_niche": growth_niche_main}.get(kind, raw_main)(lang, page, slug)
+            "growth_niche": growth_niche_main, "growth_service": growth_service_main}.get(kind, raw_main)(lang, page, slug)
     main = main.replace("{{WEIGHTS}}", weights).replace("{{PAIRS}}", pair_cards(lang) if "{{PAIRS}}" in main else "")
     main = main.replace("{{SERVICES}}", service_grid(lang) if "{{SERVICES}}" in main else "")
     main = main.replace("{{SERVICES_BY_DIVISION}}", services_by_division(lang) if "{{SERVICES_BY_DIVISION}}" in main else "")
@@ -994,7 +1046,7 @@ def render(lang, slug, page, weights=""):
         cls += " growth"
     return (head(lang, slug, page) + f"\n<body{body_attr}>\n" + header(lang, link_slug, page) +
             f'\n<main id="content" class="shell {cls}">{main}</main>\n' + footer(lang, page, slug) +
-            (book_bar() if kind and kind.startswith("growth") else "") + "\n" + SCRIPT +
+            (book_bar(page) if kind and kind.startswith("growth") else "") + "\n" + SCRIPT +
             page.get("script", "") + "\n</body>\n</html>\n")
 
 

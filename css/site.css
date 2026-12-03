@@ -745,3 +745,25 @@ main.home .hero h1{max-width:18ch}
 .ha-words{font-size:clamp(.5rem,2.3vw,.68rem)}
 .ha-words span{white-space:nowrap;overflow:hidden}
 @media(prefers-reduced-motion:reduce) and (max-width:899px){.hero-anim{max-width:340px}.ha-toast{left:-24%;right:-24%;font-size:.55rem}}
+
+/* Growth services cards and the pop-up form */
+.g-services{list-style:none;margin:0;padding:0;display:grid;gap:.9rem}
+@media(min-width:800px){.g-services{grid-template-columns:repeat(2,1fr)}}
+.g-service{display:grid;gap:.5rem;align-content:start;height:100%;padding:1.4rem;text-decoration:none;border-top:3px solid var(--team)}
+.g-service strong{font-family:Fraunces,serif;font-weight:460;font-size:1.2rem}
+.g-service .more{color:var(--team);font-weight:480;margin-top:auto}
+.g-service:hover{border-color:var(--team);color:var(--fg)}
+.source{color:var(--muted);font-size:.88em}
+.why-close{margin-top:1rem}
+.split .lede .ico{vertical-align:-.25em;color:var(--team);margin-right:.2rem}
+dialog.trial{width:min(560px,calc(100vw - 2rem));max-height:calc(100vh - 2rem);padding:0;border:1px solid var(--line);border-radius:1.4rem;background:var(--panel);color:var(--fg);
+  box-shadow:0 30px 80px rgb(20 30 60 / .25)}
+dialog.trial::backdrop{background:rgb(28 26 22 / .45);backdrop-filter:blur(3px)}
+dialog.trial .form{padding:1.4rem 1.5rem 1.2rem;gap:.2rem;max-width:none;border:0;box-shadow:none}
+.trial-head{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.trial-head h2{margin:0;font-size:1.5rem}
+.trial-x{min-height:40px;width:40px;padding:0;font-size:1.4rem;line-height:1}
+.trial-fields{display:grid}
+.trial-fields .note{margin:.3rem 0 0}
+.trial-msg{margin:.6rem 0 0;padding:.8rem 1rem;border-radius:.8rem;background:var(--g-soft,#e8effb);font-weight:480}
+.trial-msg.err{background:#fbe9e6;color:#8a2c17}
