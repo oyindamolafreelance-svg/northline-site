@@ -229,7 +229,7 @@ def contact_details(lang):
     """Phone, email, place, company number and LinkedIn on /contact/. Empty settings are left out."""
     t = UI[lang]
     rows = (f'<p>{tel(settings.PHONE)}</p>' if settings.PHONE else "") + f'<p><a href="mailto:{EMAIL}">{EMAIL}</a></p>'
-    rows += f'<p class="note">{t["place"]}</p>' + company_line(lang) + linkedin_link()
+    rows += f'<p class="note">{address_line(lang)}</p>' + company_line(lang) + linkedin_link()
     return f'<section class="contact-details" aria-label="{t["contact_h"]}">{rows}</section>'
 
 
@@ -339,6 +339,14 @@ LINKEDIN_ICON = ('<svg width="20" height="20" viewBox="0 0 24 24" fill="currentC
                  '2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.2c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7V21h-4z"/></svg>')
 
 
+def address_line(lang):
+    a = settings.ADDRESS
+    if not a:
+        return UI[lang]["place"]
+    country = a["country"] if lang == "en" else "Vereinigtes Königreich"
+    return esc(f'{a["street"]}, {a["city"]} {a["postcode"]}, {country}')
+
+
 def company_line(lang):
     if not settings.COMPANY_NO:
         return ""
@@ -367,7 +375,7 @@ def footer(lang, page=None, slug=""):
         talk_label, talk_href = page["header_cta"]
     phone = phone_for(page)
     contact = f'<p><a href="mailto:{EMAIL}">{EMAIL}</a></p>' + (f'<p>{tel(phone)}</p>' if phone else "")
-    contact += f'<p class="note">{t["place"]}</p>'
+    contact += f'<p class="note">{address_line(lang)}</p>'
     contact += company_line(lang) + linkedin_link()
     p = lambda s: path(lang, s)  # noqa: E731
     cols = ""
@@ -506,7 +514,9 @@ def org_schema(lang):
         "logo": SITE + "/favicon.svg",
         "image": SITE + "/og.png",
         "description": UI[lang]["tagline"],
-        "address": {"@type": "PostalAddress", "addressLocality": "Glasgow", "addressCountry": "GB"},
+        "address": ({"@type": "PostalAddress", "streetAddress": settings.ADDRESS["street"], "addressLocality": settings.ADDRESS["city"],
+                     "postalCode": settings.ADDRESS["postcode"], "addressCountry": settings.ADDRESS["country_code"]}
+                    if settings.ADDRESS else {"@type": "PostalAddress", "addressLocality": "Glasgow", "addressCountry": "GB"}),
         "areaServed": ["GB", "Europe", "Asia"],
         "knowsLanguage": ["en", "de", "fr", "es", "it", "nl", "pl", "ja", "zh", "ko"],
         "contactPoint": [{"@type": "ContactPoint", "contactType": "customer service", "email": EMAIL,

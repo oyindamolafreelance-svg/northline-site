@@ -4,13 +4,15 @@ Anything left empty is simply not shown: no placeholder ever appears on the site
 """
 
 # Phone, shown in the footer and on /contact/ as a tap-to-call link. International format, e.g. "+44 141 000 0000".
-PHONE = ""
+PHONE = "+44 7307 391952"
+# Postal address, shown in the footer contact column and on /contact/ in place of "Glasgow, United Kingdom".
+ADDRESS = dict(street="50 Dundas St", city="Glasgow", postcode="G1 2AQ", country="United Kingdom", country_code="GB")
 # A US phone number for the Kayonne Growth pages. When set, Growth pages show it instead of PHONE.
 PHONE_US = ""
 # Company registration number, shown as "Company no. ..." in the footer and on /contact/, e.g. "SC123456".
 COMPANY_NO = ""
 # LinkedIn company page, e.g. "https://www.linkedin.com/company/...". Adds the LinkedIn icon in the footer and on /contact/.
-LINKEDIN_COMPANY_URL = ""
+LINKEDIN_COMPANY_URL = "https://www.linkedin.com/company/kayonne-creatives/"
 # LinkedIn profile of the person below, e.g. "https://www.linkedin.com/in/...". Adds a link on the person block.
 LINKEDIN_URL = ""
 
